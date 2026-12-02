@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { Dna, Menu, X } from 'lucide-react'
-import { TOOLS } from '../lib/tools'
+import { NAV_GROUPS, TOOLS, toolsIn } from '../lib/tools'
+import NavMenu from './NavMenu'
 import { sampleById } from '../lib/samples'
 import { useAppState } from '../state/AppState'
 import { cx, ProBadge } from './ui'
 import { fmt } from '../lib/format'
-
-const NAV_TOOLS = TOOLS.filter((t) => t.path !== '/export')
 
 function Logo() {
   return (
@@ -59,7 +58,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu de navigation">
+    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu de navigation">
       <div className="absolute inset-0 bg-gray-900/40" onClick={onClose} aria-hidden />
       <div ref={panel} className="absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col overflow-y-auto overscroll-contain bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl">
         <div className="mb-4 flex items-center justify-between">
@@ -68,18 +67,23 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             <X aria-hidden className="size-5" />
           </button>
         </div>
-        <nav aria-label="Navigation principale (mobile)" className="flex flex-col gap-1">
+        <nav aria-label="Navigation principale (mobile)" className="flex flex-col">
           <NavLink to="/" end className={navLinkClass}>
             Accueil
           </NavLink>
-          {TOOLS.map((t) => (
-            <NavLink key={t.path} to={t.path} className={navLinkClass}>
-              <t.icon aria-hidden className="size-4" />
-              {t.label}
-              {t.pro && <ProBadge className="ml-auto" />}
-            </NavLink>
+          {NAV_GROUPS.map((g) => (
+            <div key={g.id} className="mt-3 flex flex-col gap-0.5">
+              <p className="px-3 pb-1 text-[11px] font-bold tracking-wide text-gray-500 uppercase">{g.label}</p>
+              {toolsIn(g.id).map((t) => (
+                <NavLink key={t.path} to={t.path} className={navLinkClass}>
+                  <t.icon aria-hidden className="size-4" />
+                  {t.label}
+                  {t.pro && <ProBadge className="ml-auto" />}
+                </NavLink>
+              ))}
+            </div>
           ))}
-          <NavLink to="/tarifs" className={navLinkClass}>
+          <NavLink to="/tarifs" className={(s) => cx(navLinkClass(s), 'mt-3')}>
             Tarifs
           </NavLink>
         </nav>
@@ -118,15 +122,12 @@ export default function Layout() {
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Logo />
-          <nav aria-label="Navigation principale" className="mx-auto hidden items-center gap-0.5 xl:flex">
-            {NAV_TOOLS.map((t) => (
-              <NavLink key={t.path} to={t.path} className={navLinkClass}>
-                {t.label}
-                {t.pro && plan === 'free' && <ProBadge />}
-              </NavLink>
+          <nav aria-label="Navigation principale" className="mx-auto hidden items-center gap-1 lg:flex">
+            {NAV_GROUPS.map((g) => (
+              <NavMenu key={g.id} label={g.label} tools={toolsIn(g.id)} />
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 xl:ml-0">
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <ActiveGene />
             <Link
               to="/tarifs"
@@ -142,7 +143,7 @@ export default function Layout() {
               onClick={() => setMenuOpen(true)}
               aria-label="Ouvrir le menu"
               aria-expanded={menuOpen}
-              className="grid size-11 place-items-center rounded-lg border border-gray-200 hover:bg-gray-50 xl:hidden"
+              className="grid size-11 place-items-center rounded-lg border border-gray-200 hover:bg-gray-50 lg:hidden"
             >
               <Menu aria-hidden className="size-5" />
             </button>
