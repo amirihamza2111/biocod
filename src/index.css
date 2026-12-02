@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-brand-50: #f0faf4;
+  --color-brand-100: #dcf2e4;
+  --color-brand-200: #b9e4c9;
+  --color-brand-500: #2f9e63;
+  --color-brand-600: #1f7a4b;
+  --color-brand-700: #17633c;
+  --color-brand-800: #124d30;
+  --color-brand-900: #0d3a24;
+  --color-base-a: #e5484d;
+  --color-base-t: #3b82f6;
+  --color-base-u: #8b5cf6;
+  --color-base-g: #22a06b;
+  --color-base-c: #f5b301;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-[#f7fbf8] text-gray-900 antialiased;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  label {
+    touch-action: manipulation;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* One visible focus style for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+  select {
+    background-color: white;
+    color: inherit;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
